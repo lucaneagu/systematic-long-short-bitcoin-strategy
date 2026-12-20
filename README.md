@@ -1,7 +1,6 @@
 # Systematic long/short bitcoin strategy
 
-Four signals vote once a day on whether bitcoin goes up or down, and the bot bets on the result. My first go at quant trading.
-
+Four signals vote once a day on whether bitcoin goes up or down, and the bot bets on the result.
 **Up 20.9% paper trading while bitcoin dropped 35.4%** (12 Nov to 20 Dec 2026).
 
 ## How it works
