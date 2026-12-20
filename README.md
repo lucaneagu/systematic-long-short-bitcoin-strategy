@@ -1,73 +1,64 @@
 # Systematic long/short bitcoin strategy
 
-A rules-based strategy that bets on bitcoin rising (long) or falling (short) once a day, using four signals. It has been backtested on historical data and has been paper trading with pretend money since 12 November 2026.
+Four signals vote once a day on whether bitcoin goes up or down, and the bot bets on the result. My first go at quant trading.
 
-**Paper trading so far: +20.9%, while bitcoin fell 35.4%** (12 November to 20 December 2026).
+**Up 20.9% paper trading while bitcoin dropped 35.4%** (12 Nov to 20 Dec 2026).
 
-## How the strategy works
+## How it works
 
-Each day, after bitcoin's daily candle closes at midnight UTC:
+Every day after midnight UTC:
 
-1. **Score.** Each signal gives a score from -1 (fully short) to +1 (fully long).
-2. **Combine.** The four scores are averaged. When the signals agree the position is large, and when they disagree it shrinks towards zero.
-3. **Size for risk.** The position is cut when bitcoin's last 30 days have been volatile, aiming for 40% annual volatility at full size. It never uses leverage.
-4. **Hold.** The position is held until the next day's decision.
+1. Each signal gives a score from -1 (short) to +1 (long).
+2. The scores get averaged. If they agree it bets big, if they don't it mostly sits out.
+3. If bitcoin's been going crazy lately, it bets smaller. No leverage.
+4. It holds that until tomorrow, then does it again.
 
-## Where the signals come from
+## The signals
 
-| Signal | Idea | Data | Source |
-|---|---|---|---|
-| **Momentum** | Moves tend to continue. Long if the price is above where it was 30, 90 and 180 days ago, short if below, averaged across the three. | Daily BTC-USD prices | Coinbase |
-| **Funding contrarian** | Crowded trades tend to unwind. Short when the fee for holding long futures positions is unusually high, long when it is unusually low. | BTCUSDT perpetual funding rate | Binance |
-| **Market filter** | Bitcoin tends to follow risk appetite. Long when the Nasdaq is above its 100-day average and the dollar is below its own, short for the reverse, flat otherwise. | Nasdaq Composite, US dollar index | Yahoo Finance |
-| **Exchange flows** | Coins sent to exchanges may be about to be sold. Short when net inflows are unusually high, long when they are unusually low. | Bitcoin moving in and out of exchange wallets | Coin Metrics |
+| Signal | What it's thinking | Data from |
+|---|---|---|
+| **Momentum** | Is the price above or below where it was 30, 90 and 180 days ago? Go with it. | Coinbase |
+| **Funding contrarian** | Is everyone piling into the same futures bet? Do the opposite. | Binance |
+| **Market filter** | Nasdaq up and dollar down is good for bitcoin. The reverse is bad. | Yahoo Finance |
+| **Exchange flows** | Loads of coins moving onto exchanges? Someone's probably about to sell. | Coin Metrics |
 
-"Unusually" means compared with the previous 180 days.
+## How it's doing
 
-## How it performs
+**Paper trading** (live prices, fake $10k, 12 Nov to 20 Dec 2026)
 
-### Paper trading
-
-Live prices, pretend $10,000, 12 November to 20 December 2026:
-
-| | Strategy | Holding bitcoin |
+| | Bot | Just holding |
 |---|---|---|
 | Return | +20.9% | -35.4% |
-| Worst drop from a peak | -4.4% | -40.3% |
+| Worst drop | -4.4% | -40.3% |
 
-Every decision is saved in [`paper/ledger.csv`](paper/ledger.csv) and never rewritten. Some days are missing because the computer was off or a run failed. On those days the previous position was held.
+Every trade is in [`paper/ledger.csv`](paper/ledger.csv). A few days are missing because my computer was off, so it just kept its last position.
 
-### Backtest
+**Backtest** (Jan 2022 to 11 Nov 2026, fees and funding included)
 
-1 January 2022 to 11 November 2026, the day before paper trading began:
+| | Return | Sharpe | Worst drop |
+|---|---|---|---|
+| **All four together** | **76.8%** | **0.91** | **-11.8%** |
+| Just holding | 60.0% | 0.44 | -67.0% |
+| Momentum | 44.8% | 0.40 | -30.7% |
+| Funding contrarian | -5.3% | 0.05 | -40.5% |
+| Market filter | 120.9% | 0.68 | -31.6% |
+| Exchange flows | 76.9% | 0.71 | -18.1% |
 
-| | Total return | Per year | Sharpe | Worst drop |
-|---|---|---|---|---|
-| **All four combined** | **76.8%** | **12.4%** | **0.91** | **-11.8%** |
-| Holding bitcoin | 60.0% | 10.1% | 0.44 | -67.0% |
-| Momentum only | 44.8% | 7.9% | 0.40 | -30.7% |
-| Funding contrarian only | -5.3% | -1.1% | 0.05 | -40.5% |
-| Market filter only | 120.9% | 17.7% | 0.68 | -31.6% |
-| Exchange flows only | 76.9% | 12.4% | 0.71 | -18.1% |
+The market filter made more by itself, but all four together is a much smoother ride.
 
-Sharpe is return relative to how bumpy the ride was, so higher is better. The results include a 0.10% trading fee and futures funding. Each decision only earns the following day's return, so the backtest can't use future prices.
+## The catch
 
-### What these results don't show
+- Could still be luck. The backtest t-stat is 1.72 and you'd want 2.
+- About 80% of the paper profit came from two days in December when bitcoin fell off a cliff.
+- It hasn't seen a proper rally yet. In the 2020-21 bull run it made 63.7% while bitcoin did 764.5%, so yeah.
 
-- **Luck isn't ruled out.** The combined backtest has a t-stat of 1.72, below the usual bar of 2.
-- **The paper result is mostly one bet.** The strategy has been short or flat throughout a crash, and two days in early December made about 80% of the profit. It hasn't been tested in a sustained rally.
-- **It lagged badly in the last bull market.** From March 2020 to December 2021 it made 63.7%, while bitcoin rose 764.5%.
-- **Real trading would probably do worse.** Slippage and exchange risk aren't modelled.
-
-## Running it
+## Run it
 
 ```bash
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 
-.venv\Scripts\python.exe five.py             # run the backtest
-.venv\Scripts\python.exe paper.py            # record today's paper trade
-.venv\Scripts\python.exe paper.py --report   # show the paper account
+.venv\Scripts\python.exe five.py             # backtest
+.venv\Scripts\python.exe paper.py            # log today's paper trade
+.venv\Scripts\python.exe paper.py --report   # see how it's doing
 ```
-
-This is a learning project, not financial advice.
