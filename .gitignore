@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+
+# Downloaded market data: re-created by data.py and extra_data.py
+data/
+
+# Local run log, and a large file re-created by run.py
+paper/log.txt
+results/strategy_daily.csv
