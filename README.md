@@ -50,7 +50,7 @@ The market filter made more by itself, but all four together is a much smoother 
 
 - Could still be luck. The backtest t-stat is 1.72 and you'd want 2.
 - About 80% of the paper profit came from two days in December when bitcoin fell off a cliff.
-- It hasn't seen a proper rally yet. In the 2020-21 bull run it made 63.7% while bitcoin did 764.5%, so yeah.
+- It hasn't seen a proper rally yet. In the 2020-21 bull run it made 63.7% while bitcoin did 764.5%.
 
 ## Run it
 
